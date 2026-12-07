@@ -25,6 +25,7 @@ const fail = (error: string): AuthState => ({ error, key: Date.now() });
 
 function friendly(message: string) {
   if (/captcha/i.test(message)) return "Please complete the human check and try again.";
+  if (/rate limit|too many/i.test(message)) return "Too many attempts right now. Please wait a few minutes and try again.";
   return message;
 }
 

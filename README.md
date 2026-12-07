@@ -9,6 +9,7 @@ A calm, pixel-art koi-pond money app: track spending, scan receipts, split bills
 - **Spending:** add expenses in USD or KHR, categories with monthly budgets, search and filters, CSV export.
 - **Receipt scanning:** OCR runs in the browser (tesseract.js) and fills in the total, date and shop.
 - **Bill splitting:** groups with edit or view-only members, equal, exact, percentage or share splits, and "settle up" with the fewest payments. Payments can be marked "I paid" or "Got it", with an optional proof photo. Group pages update live.
+- **Accounts:** email and password (with forgot password), or Continue with Google.
 - **Invite links:** anyone with a link sees a read-only preview. Joining needs an account. There are no guest accounts.
 - **Subscriptions:** monthly or yearly costs and upcoming renewals. Each charge is recorded as spending automatically on its billing day.
 
@@ -56,9 +57,13 @@ The connection string contains the database password: type it only in your termi
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}`
    and in **Reset password**:
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
-5. In Supabase → Authentication → Sign In / Providers: turn **off** anonymous sign-ins. Keep email confirmation on.
-6. Recommended: Supabase → Project Settings → JWT Keys → switch to **asymmetric signing keys**. The app checks sessions with `getClaims()`, which then verifies tokens locally instead of calling the Auth server on every request.
-7. Optional: Cloudflare Turnstile. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, and enable CAPTCHA in Supabase Auth with the secret key there.
+5. In Supabase → Authentication → Sign In / Providers: turn **off** anonymous sign-ins. **Confirm email** is your choice: on, nobody can sign up with an email that isn't theirs, but every sign-up sends an email (Supabase's built-in sender allows only about 2 an hour, so add custom SMTP under Authentication → Emails); off, people are logged in straight after signing up.
+6. **Continue with Google** (no emails, no password to forget):
+   - In [Google Cloud Console](https://console.cloud.google.com/) → APIs & Services: set up the **OAuth consent screen** (External, app name Koin), then **Credentials → Create credentials → OAuth client ID** → Web application.
+   - **Authorized redirect URI:** `https://<your-project-ref>.supabase.co/auth/v1/callback` (Supabase shows the exact one on its Google provider page).
+   - In Supabase → Authentication → Sign In / Providers → **Google**: turn it on and paste the client ID and client secret.
+7. Recommended: Supabase → Project Settings → JWT Keys → switch to **asymmetric signing keys**. The app checks sessions with `getClaims()`, which then verifies tokens locally instead of calling the Auth server on every request.
+8. Optional: Cloudflare Turnstile. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, and enable CAPTCHA in Supabase Auth with the secret key there.
 
 ## Security
 

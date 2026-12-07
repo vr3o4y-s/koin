@@ -74,6 +74,24 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
   };
 }
 
+/**
+ * "Continue with Google" (log in or sign up): send the browser to Google. It comes back through
+ * /auth/confirm, then on to ?next (e.g. a group invite). No email is sent and there's no password.
+ */
+export async function signInWithGoogle(formData: FormData) {
+  const next = safeNextPath(formData.get("next"));
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${await siteUrl()}/auth/confirm${next ? `?next=${encodeURIComponent(next)}` : ""}` },
+  });
+  if (error || !data.url) {
+    console.error("Google sign-in failed to start:", error?.message);
+    redirect("/auth/error");
+  }
+  redirect(data.url);
+}
+
 /** Forgot password: email a link that logs the person in and lets them choose a new password. */
 export async function requestPasswordReset(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim();

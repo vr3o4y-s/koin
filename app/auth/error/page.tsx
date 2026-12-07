@@ -11,8 +11,9 @@ export default function AuthErrorPage() {
         </div>
         <h1 className="font-display text-sm leading-relaxed uppercase">Link didn&apos;t work</h1>
         <p className="text-sm text-zinc-500">
-          The link is invalid, has expired or was already used. If it was a sign-up link, your email may
-          already be confirmed: try logging in. To reset your password, ask for a new link.
+          The link is invalid, has expired or was already used, or signing in with Google was cancelled.
+          If it was a sign-up link, your email may already be confirmed: try logging in. To reset your
+          password, ask for a new link.
         </p>
         <Link href="/login" className={`${ui.btnPrimary} w-full`}>
           Go to login

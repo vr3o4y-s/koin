@@ -18,3 +18,21 @@ export async function getSessionInfo(
 export function safeNextPath(value: unknown): string | null {
   return typeof value === "string" && /^\/(?![/\\])[\w\-/]*$/.test(value) ? value : null;
 }
+
+/**
+ * Where an email link should land after /auth/confirm. `next` is either one of our paths, or (from
+ * the email templates, which pass {{ .RedirectTo }}) the full URL the app asked Supabase to return to,
+ * itself often /auth/confirm?next=/somewhere. Only the path is kept, so it never leaves this site.
+ */
+export function confirmNextPath(value: string | null): string | null {
+  const direct = safeNextPath(value);
+  if (direct || !value) return direct;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (url.pathname === "/auth/confirm") return safeNextPath(url.searchParams.get("next"));
+  return safeNextPath(url.pathname);
+}

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Pages anyone can open without being logged in (/join: invite links show a read-only preview)
-const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/join"];
+const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth", "/join"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -41,7 +41,7 @@ export async function updateSession(request: NextRequest) {
   if (!isLoggedIn && !isPublic) {
     return redirectKeepingCookies(request, response, "/login");
   }
-  if (isLoggedIn && (path === "/login" || path === "/signup")) {
+  if (isLoggedIn && (path === "/login" || path === "/signup" || path === "/forgot-password")) {
     return redirectKeepingCookies(request, response, "/");
   }
 

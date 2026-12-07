@@ -11,8 +11,10 @@ import { ui } from "@/components/ui";
 import { Emoji } from "@/components/emoji";
 import { asEmoji } from "@/lib/emoji";
 
+type Mode = "login" | "signup" | "forgot" | "reset";
+
 type Props = {
-  mode: "login" | "signup";
+  mode: Mode;
   action: (state: AuthState, formData: FormData) => Promise<AuthState>;
 };
 
@@ -50,9 +52,26 @@ const FEATURES = [
   { icon: "៛", title: "Dollars and riel", text: "Enter USD or KHR; every total is shown in one currency." },
 ];
 
+const COPY: Record<Mode, { title: string; intro: string; submit: string }> = {
+  login: { title: "Welcome back", intro: "Log in to see where your money went.", submit: "Log in" },
+  signup: { title: "Create your account", intro: "Start tracking in under a minute.", submit: "Create account" },
+  forgot: {
+    title: "Forgot password",
+    intro: "Enter your account's email and we'll send you a link to choose a new password.",
+    submit: "Send reset link",
+  },
+  reset: { title: "New password", intro: "Choose a new password for your account.", submit: "Save new password" },
+};
+
+/** A text link a size smaller than ui.link, for next to a field label */
+const smallLink = ui.link.replace("text-sm", "text-xs");
+
 export function AuthForm({ mode, action }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const isSignup = mode === "signup";
+  const copy = COPY[mode];
+  // A new password is chosen when signing up and when resetting; logging in types the current one
+  const newPassword = isSignup || mode === "reset";
 
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
@@ -88,14 +107,14 @@ export function AuthForm({ mode, action }: Props) {
               <KoiLogo />
               <span className="font-display text-sm uppercase">Koin</span>
             </p>
-            <h1 className="font-display text-lg leading-relaxed uppercase">{isSignup ? "Create your account" : "Welcome back"}</h1>
-            <p className="mt-1 text-sm text-zinc-500">
-              {isSignup ? "Start tracking in under a minute." : "Log in to see where your money went."}
-            </p>
+            <h1 className="font-display text-lg leading-relaxed uppercase">{copy.title}</h1>
+            <p className="mt-1 text-sm text-zinc-500">{copy.intro}</p>
           </div>
-          <Suspense fallback={null}>
-            <NextField />
-          </Suspense>
+          {(mode === "login" || isSignup) && (
+            <Suspense fallback={null}>
+              <NextField />
+            </Suspense>
+          )}
 
           {isSignup && (
             <label className="block space-y-1.5">
@@ -104,23 +123,44 @@ export function AuthForm({ mode, action }: Props) {
             </label>
           )}
 
-          <label className="block space-y-1.5">
-            <span className={ui.label}>Email</span>
-            <input name="email" type="email" required autoComplete="email" placeholder="you@example.com" className={ui.input} />
-          </label>
+          {mode !== "reset" && (
+            <label className="block space-y-1.5">
+              <span className={ui.label}>Email</span>
+              <input name="email" type="email" required autoComplete="email" placeholder="you@example.com" className={ui.input} />
+            </label>
+          )}
 
-          <label className="block space-y-1.5">
-            <span className={ui.label}>Password</span>
-            <input
-              name="password"
-              type="password"
-              required
-              minLength={isSignup ? 8 : undefined}
-              autoComplete={isSignup ? "new-password" : "current-password"}
-              className={ui.input}
-            />
-            {isSignup && <span className={ui.hint}>At least 8 characters.</span>}
-          </label>
+          {mode !== "forgot" && (
+            <div className="space-y-1.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <label htmlFor="password" className={ui.label}>
+                  {mode === "reset" ? "New password" : "Password"}
+                </label>
+                {mode === "login" && (
+                  <Link href="/forgot-password" className={smallLink}>
+                    Forgot password?
+                  </Link>
+                )}
+              </div>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                minLength={newPassword ? 8 : undefined}
+                autoComplete={newPassword ? "new-password" : "current-password"}
+                className={ui.input}
+              />
+              {newPassword && <span className={ui.hint}>At least 8 characters.</span>}
+            </div>
+          )}
+
+          {mode === "reset" && (
+            <label className="block space-y-1.5">
+              <span className={ui.label}>Repeat new password</span>
+              <input name="confirm" type="password" required minLength={8} autoComplete="new-password" className={ui.input} />
+            </label>
+          )}
 
           {state.error && (
             <p role="alert" className={ui.error}>
@@ -136,24 +176,36 @@ export function AuthForm({ mode, action }: Props) {
             </p>
           )}
 
-          <Captcha resetKey={state.key} />
+          {/* Supabase checks the captcha on everything that doesn't need a session yet */}
+          {mode !== "reset" && <Captcha resetKey={state.key} />}
 
           <button type="submit" disabled={pending} className={`${ui.btnPrimary} w-full py-3`}>
-            {pending ? "Please wait…" : isSignup ? "Create account" : "Log in"}
+            {pending ? "Please wait…" : copy.submit}
           </button>
 
-          <p className="text-center text-sm text-zinc-500">
-            {isSignup ? "Already have an account? " : "New here? "}
-            <Suspense
-              fallback={
-                <Link href={isSignup ? "/login" : "/signup"} className={ui.link}>
-                  {isSignup ? "Log in" : "Create an account"}
-                </Link>
-              }
-            >
-              <SwitchLink href={isSignup ? "/login" : "/signup"}>{isSignup ? "Log in" : "Create an account"}</SwitchLink>
-            </Suspense>
-          </p>
+          {mode === "forgot" && (
+            <p className="text-center text-sm text-zinc-500">
+              Remembered it?{" "}
+              <Link href="/login" className={ui.link}>
+                Log in
+              </Link>
+            </p>
+          )}
+
+          {(mode === "login" || isSignup) && (
+            <p className="text-center text-sm text-zinc-500">
+              {isSignup ? "Already have an account? " : "New here? "}
+              <Suspense
+                fallback={
+                  <Link href={isSignup ? "/login" : "/signup"} className={ui.link}>
+                    {isSignup ? "Log in" : "Create an account"}
+                  </Link>
+                }
+              >
+                <SwitchLink href={isSignup ? "/login" : "/signup"}>{isSignup ? "Log in" : "Create an account"}</SwitchLink>
+              </Suspense>
+            </p>
+          )}
         </form>
       </section>
     </main>

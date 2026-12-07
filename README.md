@@ -52,9 +52,13 @@ The connection string contains the database password: type it only in your termi
 3. In Supabase → Authentication → URL Configuration:
    - **Site URL:** your production URL, e.g. `https://koin.example.com`.
    - **Redirect URLs:** add `https://koin.example.com/**`, plus `http://localhost:3000/**` for development. Email confirmation links return to `/auth/confirm?next=…`.
-4. In Supabase → Authentication → Sign In / Providers: turn **off** anonymous sign-ins. Keep email confirmation on.
-5. Recommended: Supabase → Project Settings → JWT Keys → switch to **asymmetric signing keys**. The app checks sessions with `getClaims()`, which then verifies tokens locally instead of calling the Auth server on every request.
-6. Optional: Cloudflare Turnstile. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, and enable CAPTCHA in Supabase Auth with the secret key there.
+4. In Supabase → Authentication → Emails, make the links work on any device or email app (Supabase's default links only work in the browser that asked for the email). In **Confirm signup**, set the link to:
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}`
+   and in **Reset password**:
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
+5. In Supabase → Authentication → Sign In / Providers: turn **off** anonymous sign-ins. Keep email confirmation on.
+6. Recommended: Supabase → Project Settings → JWT Keys → switch to **asymmetric signing keys**. The app checks sessions with `getClaims()`, which then verifies tokens locally instead of calling the Auth server on every request.
+7. Optional: Cloudflare Turnstile. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, and enable CAPTCHA in Supabase Auth with the secret key there.
 
 ## Security
 

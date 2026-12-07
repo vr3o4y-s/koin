@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { addDaysISO, dayHeading, isISODate } from "@/lib/dates";
 import { distinctNames } from "@/lib/names";
 import { advanceBillingDate, daysUntil, rollForward } from "@/lib/subscriptions";
-import { safeNextPath } from "@/lib/supabase/user";
+import { confirmNextPath, safeNextPath } from "@/lib/supabase/user";
 import { userMessage } from "@/lib/supabase/errors";
 
 describe("subscription billing dates", () => {
@@ -50,6 +50,17 @@ describe("safety", () => {
     assert.equal(safeNextPath("/\\evil.example"), null);
     assert.equal(safeNextPath("https://evil.example"), null);
     assert.equal(safeNextPath(undefined), null);
+  });
+  it("sends email links on to the right page, and only on this site", () => {
+    assert.equal(confirmNextPath("/reset-password"), "/reset-password");
+    // From the email templates: the full return address the app gave Supabase
+    assert.equal(confirmNextPath("https://koin.example.com/auth/confirm?next=/join/abc-123"), "/join/abc-123");
+    assert.equal(confirmNextPath("https://koin.example.com/auth/confirm"), null);
+    assert.equal(confirmNextPath("https://koin.example.com/groups"), "/groups");
+    // Another site's address keeps only the path, so the redirect stays here
+    assert.equal(confirmNextPath("https://evil.example/auth/confirm?next=//evil.example"), null);
+    assert.equal(confirmNextPath("not a url"), null);
+    assert.equal(confirmNextPath(null), null);
   });
   it("never shows database internals to people", () => {
     const quiet = { error: console.error };

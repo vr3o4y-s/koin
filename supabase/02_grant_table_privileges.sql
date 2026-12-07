@@ -1,4 +1,4 @@
--- 08: Table privileges for the Data API roles.
+-- 02: Table privileges for the Data API roles.
 -- Newer Supabase projects do not auto-grant new tables to the API roles, so
 -- requests fail with "permission denied for table ..." (42501) before RLS runs.
 -- Grants decide WHICH ROLE may touch a table; RLS policies still decide WHICH ROWS.

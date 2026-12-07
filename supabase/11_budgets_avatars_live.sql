@@ -1,5 +1,5 @@
--- 17: Monthly budgets, emoji avatars and live group updates.
--- Run once in the Supabase SQL Editor, AFTER 16. Safe to re-run.
+-- 11: Monthly budgets, emoji avatars and live group updates.
+-- Run once in the Supabase SQL Editor, AFTER 10. Safe to re-run.
 
 -- 1) Optional monthly budget per category, in USD (null = no budget)
 alter table public.categories add column if not exists monthly_budget_usd numeric(12, 2);

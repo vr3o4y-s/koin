@@ -1,4 +1,4 @@
--- 13: Only real accounts can create (lead) groups. Guests (anonymous sign-ins) can only join
+-- 07: Only real accounts can create (lead) groups. Guests (anonymous sign-ins) can only join
 -- through an invite link. Run once in the Supabase SQL Editor. Safe to re-run.
 --
 -- A RESTRICTIVE policy is ANDed with the existing insert policy on groups, so this adds a rule

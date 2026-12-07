@@ -1,4 +1,4 @@
--- 09: Per-user exchange rate + starter categories for every user.
+-- 03: Per-user exchange rate + starter categories for every user.
 -- Run once in the Supabase SQL Editor. Safe to re-run.
 
 -- 1) Exchange rate on the profile (riel per 1 US dollar), editable in Settings later

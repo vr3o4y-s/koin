@@ -59,7 +59,7 @@ export async function addTransaction(
     if (uploadError) {
       return {
         error: /bucket not found/i.test(uploadError.message)
-          ? "Receipt storage isn't set up yet: run supabase/23_receipts_bucket.sql in the Supabase SQL Editor."
+          ? "Receipt storage isn't set up yet: run supabase/17_receipts_bucket.sql in the Supabase SQL Editor."
           : userMessage(uploadError, "The receipt couldn't be uploaded. Please try again."),
       };
     }

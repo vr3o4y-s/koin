@@ -1,4 +1,4 @@
--- 10: Subscription billing.
+-- 04: Subscription billing.
 -- Adds a category + billing day to subscriptions, and a daily job that turns
 -- due subscriptions into transactions (source = 'subscription') and moves
 -- next_billing_date forward. Run once in the Supabase SQL Editor. Safe to re-run.

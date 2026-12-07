@@ -1,5 +1,5 @@
--- 14: Edit / view access for group members and invite links.
--- Run once in the Supabase SQL Editor, AFTER 12. Safe to re-run.
+-- 08: Edit / view access for group members and invite links.
+-- Run once in the Supabase SQL Editor, AFTER 06. Safe to re-run.
 --
 --   editor : can add and delete shared expenses (everyone who joined before this file stays an editor)
 --   viewer : can see the group, balances and activity, and record their own "I paid this" payments,

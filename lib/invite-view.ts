@@ -1,4 +1,4 @@
-// Read-only group view behind an invite link (supabase/18_invite_view.sql). Plain TypeScript.
+// Read-only group view behind an invite link (supabase/12_invite_view.sql). Plain TypeScript.
 
 import { isCurrency } from "@/lib/currency";
 import { distinctNames } from "@/lib/names";

@@ -9,7 +9,7 @@ export type GroupSplit = SplitWithShares & {
   description: string | null;
   date: string;
   is_settlement: boolean;
-  /** Payments only (from supabase/16_payment_proof.sql): how it was paid, proof photo, who recorded it */
+  /** Payments only (from supabase/10_payment_proof.sql): how it was paid, proof photo, who recorded it */
   pay_method?: string | null;
   proof_path?: string | null;
   recorded_by?: string | null;
@@ -24,7 +24,7 @@ export type GroupDetail = {
   created_by: string;
   /** When the creator marked it as done (read-only from then on); null while open */
   completed_at: string | null;
-  /** emoji: their avatar emoji (from 17_budgets_avatars_live.sql), if they picked one */
+  /** emoji: their avatar emoji (from 11_budgets_avatars_live.sql), if they picked one */
   members: { id: string; name: string; role: MemberRole; emoji: string | null }[];
   splits: GroupSplit[];
 };
@@ -45,7 +45,7 @@ export const SPLIT_SELECT =
 
 /** Everything the group page needs. RLS returns null if the user isn't a member. */
 export async function loadGroup(supabase: SupabaseClient, groupId: string): Promise<GroupDetail | null> {
-  // completed_at comes from supabase/15_complete_groups.sql. Until that's run (Postgres 42703,
+  // completed_at comes from supabase/09_complete_groups.sql. Until that's run (Postgres 42703,
   // unknown column), load without it so groups keep working.
   const cols = "id, name, created_by, group_members(user_id, role)";
   // The bills don't depend on the group row (RLS checks membership), so start loading them now
@@ -57,7 +57,7 @@ export async function loadGroup(supabase: SupabaseClient, groupId: string): Prom
     .order("date", { ascending: false })
     .overrideTypes<RawSplit[], { merge: false }>()
     .then(async (res) =>
-      // Payment details come from 16_payment_proof.sql; without it, load the basic columns
+      // Payment details come from 10_payment_proof.sql; without it, load the basic columns
       res.error?.code === "42703"
         ? supabase
             .from("splits")
@@ -104,7 +104,7 @@ export async function loadGroup(supabase: SupabaseClient, groupId: string): Prom
 
 export type ProfileLite = { id: string; name: string | null; avatar_emoji?: string | null };
 
-/** Names (and avatar emoji, once 17_budgets_avatars_live.sql is run) for a set of people. */
+/** Names (and avatar emoji, once 11_budgets_avatars_live.sql is run) for a set of people. */
 export async function loadProfiles(supabase: SupabaseClient, ids: string[]): Promise<ProfileLite[]> {
   if (ids.length === 0) return [];
   const res = await supabase.from("profiles").select("id, name, avatar_emoji").in("id", ids);

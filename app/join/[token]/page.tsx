@@ -25,7 +25,7 @@ const RECENT = 8;
 async function loadInvite(token: string): Promise<{ view: InviteView | null; preview: Preview | null }> {
   const supabase = await createClient();
   const res = await supabase.rpc("invite_group_view", { tok: token });
-  // Until supabase/18_invite_view.sql is run, show the short summary instead
+  // Until supabase/12_invite_view.sql is run, show the short summary instead
   if (res.error?.code === "PGRST202") {
     const { data } = await supabase.rpc("invite_preview", { tok: token });
     return { view: null, preview: (data as Preview[] | null)?.[0] ?? null };

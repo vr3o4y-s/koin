@@ -10,44 +10,50 @@ A calm, pixel-art koi-pond money app: track spending, scan receipts, split bills
 - **Receipt scanning:** OCR runs in the browser (tesseract.js) and fills in the total, date and shop.
 - **Bill splitting:** groups with edit or view-only members, equal, exact, percentage or share splits, and "settle up" with the fewest payments. Payments can be marked "I paid" or "Got it", with an optional proof photo. Group pages update live.
 - **Invite links:** anyone with a link sees a read-only preview. Joining needs an account. There are no guest accounts.
-- **Subscriptions:** monthly or yearly costs and upcoming renewals.
+- **Subscriptions:** monthly or yearly costs and upcoming renewals. Each charge is recorded as spending automatically on its billing day.
 
 ## Run it locally
 
 1. Install: `npm install`
-2. Copy `.env.example` to `.env.local` and fill it in from Supabase โ’ Project Settings โ’ API Keys. Use the **publishable** key only.
+2. Copy `.env.example` to `.env.local` and fill it in from Supabase → Project Settings → API Keys. Use the **publishable** key only.
 3. Set up the database (see below).
 4. `npm run dev`, then open http://localhost:3000
 
 ## Database setup
 
-In the Supabase SQL Editor, run the files in `supabase/` **in number order**. Each file is safe to re-run.
+In the Supabase SQL Editor, run the files in `supabase/` **in number order**, each one in full.
 
-| File | What it adds |
+| File | What it sets up |
 | --- | --- |
-| 08โ€“11 | Table grants, default categories and exchange rate, subscription billing, groups and splits |
-| 12โ€“14 | Invite links, accounts-only group creation, edit/view member roles |
-| 15โ€“17 | Marking groups as done, payment proof photos, budgets, avatars and live updates |
-| 18 | Read-only invite previews |
-| 19 | Deleting a group (creator only) |
-| 20 | No guest accounts or guest data (enforced in the database) |
-| 21 | *Optional, one-off:* removes guest accounts made before 20 |
-| 22 | Performance indexes |
-| 23 | Storage bucket for receipt photos |
+| 01 | **Base schema:** every table, function, trigger, index and security policy, plus the sign-up trigger that creates each new profile. Only for a new, empty project. |
+| 02–05 | Table grants, starter categories and exchange rate, subscription billing (a daily job that records each charge), groups and bill splitting |
+| 06–08 | Invite links, accounts-only group creation, edit/view member roles |
+| 09–11 | Marking groups as done, payment proof photos (private storage bucket), budgets, avatars and live updates |
+| 12–13 | Read-only invite previews, deleting a group (creator only) |
+| 14 | No guest accounts or guest data (enforced in the database) |
+| 15 | *Optional, one-off:* removes guest accounts made before 14. Nothing to remove on a new project. |
+| 16 | Performance indexes (and removes older duplicate indexes) |
+| 17 | Private storage bucket for receipt photos |
 
-> **Base schema:** the original tables (profiles, categories, transactions, receipts, subscriptions, groups, group_members, splits, split_shares) and their RLS policies were created before file 08 and aren't in this folder yet. To make the project reproducible, dump them once:
-> `npx supabase db dump --db-url "<connection string>" --schema public -f supabase/00_schema.sql`
-> (Find the connection string in Supabase โ’ Connect. Never commit the password.)
+`01` is a schema-only dump of the live database (no user data) and fails on a database that already has the tables. Files 02–17 are the changes made over time: they are safe to re-run, and on a new project they add what a dump of the `public` schema can't include (storage buckets and their policies, the daily subscription job, the auth trigger that blocks guest sign-ups).
+
+To refresh `01` after changing the database, use the **Session pooler** connection string from Supabase → Connect (Docker must be running), then add back the file's header and the sign-up trigger at its end:
+
+```sh
+npx supabase db dump --db-url "<session pooler connection string>" -f supabase/01_base_schema.sql
+```
+
+The connection string contains the database password: type it only in your terminal, never commit it.
 
 ## Deploy (Vercel)
 
 1. Import the repo in Vercel. Set the same environment variables as in `.env.example`.
-2. **Region:** under Project โ’ Settings โ’ Functions, set the region to the one closest to your Supabase project's region. Every page talks to the database, so this is the biggest latency win.
-3. In Supabase โ’ Authentication โ’ URL Configuration:
+2. **Region:** under Project → Settings → Functions, set the region to the one closest to your Supabase project's region. Every page talks to the database, so this is the biggest latency win.
+3. In Supabase → Authentication → URL Configuration:
    - **Site URL:** your production URL, e.g. `https://koin.example.com`.
-   - **Redirect URLs:** add `https://koin.example.com/**`, plus `http://localhost:3000/**` for development. Email confirmation links return to `/auth/confirm?next=โ€ฆ`.
-4. In Supabase โ’ Authentication โ’ Sign In / Providers: turn **off** anonymous sign-ins. Keep email confirmation on.
-5. Recommended: Supabase โ’ Project Settings โ’ JWT Keys โ’ switch to **asymmetric signing keys**. The app checks sessions with `getClaims()`, which then verifies tokens locally instead of calling the Auth server on every request.
+   - **Redirect URLs:** add `https://koin.example.com/**`, plus `http://localhost:3000/**` for development. Email confirmation links return to `/auth/confirm?next=…`.
+4. In Supabase → Authentication → Sign In / Providers: turn **off** anonymous sign-ins. Keep email confirmation on.
+5. Recommended: Supabase → Project Settings → JWT Keys → switch to **asymmetric signing keys**. The app checks sessions with `getClaims()`, which then verifies tokens locally instead of calling the Auth server on every request.
 6. Optional: Cloudflare Turnstile. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, and enable CAPTCHA in Supabase Auth with the secret key there.
 
 ## Security
@@ -64,7 +70,7 @@ In the Supabase SQL Editor, run the files in `supabase/` **in number order**. Ea
 ## Performance notes
 
 - Pages are partially prerendered: the shell is served instantly and the data streams in.
-- Database requests on a page run in parallel. Indexes for the hot queries are in `supabase/22`.
+- Database requests on a page run in parallel. Indexes for the hot queries are in `supabase/16_performance_indexes.sql`.
 - No chart library: the charts are plain HTML and SVG. OCR is loaded only when you scan a receipt.
 - The pixel pond animations draw on small canvases (scaled up without smoothing) at 30 fps, pause when off-screen, and switch off when the system asks for reduced motion.
 

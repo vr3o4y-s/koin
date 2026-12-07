@@ -79,7 +79,7 @@ async function Dashboard() {
       .from("groups")
       .select(`id, name, group_members(user_id), splits(${SPLIT_SELECT})`)
       .overrideTypes<GroupRow[], { merge: false }>(),
-    // Budgets come from 17_budgets_avatars_live.sql; until it's run this errors and there are simply no budgets
+    // Budgets come from 11_budgets_avatars_live.sql; until it's run this errors and there are simply no budgets
     supabase.from("categories").select("id, name, icon, monthly_budget_usd").not("monthly_budget_usd", "is", null),
   ]);
 

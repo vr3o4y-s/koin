@@ -1,4 +1,4 @@
--- 22: Indexes for the queries every page runs, so they stay fast as data grows. Safe to re-run.
+-- 16: Indexes for the queries every page runs, so they stay fast as data grows. Safe to re-run.
 --
 -- Postgres doesn't index foreign keys by itself, and RLS checks like "is this user a member of
 -- that group?" run for every row read. Each index is only made if its columns exist.
@@ -13,7 +13,6 @@ declare
     array['transactions', 'category_id',             'transactions_category_idx'],
     array['categories',   'user_id',                 'categories_user_idx'],
     array['subscriptions','user_id',                 'subscriptions_user_idx'],
-    array['receipts',     'user_id',                 'receipts_user_idx'],
     array['groups',       'created_by',              'groups_created_by_idx'],
     array['group_members','user_id',                 'group_members_user_idx'],
     array['group_members','group_id',                'group_members_group_idx'],
@@ -43,6 +42,15 @@ begin
   end loop;
 end;
 $$;
+
+-- Older duplicates of the indexes above (same columns, or covered by a two-column index above).
+-- Every insert and update has to keep each index up to date, so extra copies only slow writes.
+drop index if exists public.transactions_user_id_idx;   -- covered by transactions_user_date_idx
+drop index if exists public.splits_group_id_idx;        -- covered by splits_group_date_idx
+drop index if exists public.categories_user_id_idx;     -- same as categories_user_idx
+drop index if exists public.subscriptions_user_id_idx;  -- same as subscriptions_user_idx
+drop index if exists public.group_members_user_id_idx;  -- same as group_members_user_idx
+drop index if exists public.group_invites_group_id_idx; -- same as group_invites_group_idx
 
 -- Fresh planner statistics after adding the indexes
 analyze public.transactions, public.splits, public.split_shares, public.group_members;

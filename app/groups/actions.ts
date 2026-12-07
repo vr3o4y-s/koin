@@ -172,7 +172,7 @@ export async function recordPayment(_prev: GroupActionState, formData: FormData)
     proofPath = `${groupId}/${userId}/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from(PROOF_BUCKET).upload(proofPath, proof, { contentType: proof.type });
     if (error) {
-      return { error: /bucket not found/i.test(error.message) ? NEEDS_SQL_16 : userMessage(error, "The photo couldn't be uploaded. Please try again.") };
+      return { error: /bucket not found/i.test(error.message) ? NEEDS_SQL_10 : userMessage(error, "The photo couldn't be uploaded. Please try again.") };
     }
   }
 
@@ -188,12 +188,12 @@ export async function recordPayment(_prev: GroupActionState, formData: FormData)
   });
   if (error) {
     if (proofPath) await supabase.storage.from(PROOF_BUCKET).remove([proofPath]);
-    return { error: error.code === "PGRST202" ? NEEDS_SQL_16 : userMessage(error) };
+    return { error: error.code === "PGRST202" ? NEEDS_SQL_10 : userMessage(error) };
   }
   return ok();
 }
 
-const NEEDS_SQL_16 = "Run supabase/16_payment_proof.sql in the Supabase SQL Editor first.";
+const NEEDS_SQL_10 = "Run supabase/10_payment_proof.sql in the Supabase SQL Editor first.";
 
 /** Delete a shared expense (the payer), or undo a payment (either person in it). */
 export async function deleteSplit(_prev: GroupActionState, formData: FormData): Promise<GroupActionState> {
@@ -254,7 +254,7 @@ export async function deleteGroup(_prev: GroupActionState, formData: FormData): 
   const { error } = await supabase.rpc("delete_group", { gid: groupId });
   if (error) {
     return {
-      error: error.code === "PGRST202" ? "Run supabase/19_delete_group.sql in the Supabase SQL Editor first." : userMessage(error),
+      error: error.code === "PGRST202" ? "Run supabase/13_delete_group.sql in the Supabase SQL Editor first." : userMessage(error),
     };
   }
   if (files?.length) await supabase.storage.from(PROOF_BUCKET).remove(files.map((f) => `${folder}/${f.name}`));
@@ -279,7 +279,7 @@ export async function setGroupCompleted(_prev: GroupActionState, formData: FormD
   const { error } = await supabase.rpc("set_group_completed", { gid: groupId, done });
   if (error) {
     return {
-      error: error.code === "PGRST202" ? "Run supabase/15_complete_groups.sql in the Supabase SQL Editor first." : userMessage(error),
+      error: error.code === "PGRST202" ? "Run supabase/09_complete_groups.sql in the Supabase SQL Editor first." : userMessage(error),
     };
   }
   return ok();

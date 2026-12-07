@@ -1,12 +1,12 @@
--- 20: No guest (anonymous) accounts, and no guest data. Run after 19. Safe to re-run.
+-- 14: No guest (anonymous) accounts, and no guest data. Run after 13. Safe to re-run.
 --
 -- Only people who create a real account (email + password) can save anything.
 --   1) Supabase can't create anonymous users, even if "Allow anonymous sign-ins" is switched on.
 --   2) Every write to the app's tables from a guest session is refused, including writes made
 --      through the app's database functions.
 --   3) Guests can't upload files (receipts, payment proof photos).
--- Invite links still work without an account: they only read (supabase/18_invite_view.sql).
--- To delete guest accounts and data made before this, run 21_remove_guest_accounts.sql.
+-- Invite links still work without an account: they only read (supabase/12_invite_view.sql).
+-- To delete guest accounts and data made before this, run 15_remove_guest_accounts.sql.
 
 -- True when the request comes from an anonymous (guest) session
 create or replace function public.is_guest()

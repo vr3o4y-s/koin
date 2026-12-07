@@ -36,10 +36,10 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
   const basic = { name: name || null, default_currency: currency, khr_per_usd: rate };
   const { error } = await supabase.from("profiles").update({ ...basic, avatar_emoji: avatar }).eq("id", userId);
   if (error?.code === "PGRST204") {
-    // avatar_emoji comes from supabase/17_budgets_avatars_live.sql; save the rest without it
+    // avatar_emoji comes from supabase/11_budgets_avatars_live.sql; save the rest without it
     const retry = await supabase.from("profiles").update(basic).eq("id", userId);
     if (retry.error) return { error: userMessage(retry.error) };
-    return avatar ? { error: "Saved, but avatars need supabase/17_budgets_avatars_live.sql run first." } : done();
+    return avatar ? { error: "Saved, but avatars need supabase/11_budgets_avatars_live.sql run first." } : done();
   }
   return error ? { error: userMessage(error) } : done();
 }
@@ -53,7 +53,7 @@ function readCategory(formData: FormData) {
 }
 
 const BUDGET_ERROR = "Budget should be a dollar amount like 150 or 99.50, or empty for none.";
-const NEEDS_SQL_17 = "Saved, but budgets need supabase/17_budgets_avatars_live.sql run first.";
+const NEEDS_SQL_11 = "Saved, but budgets need supabase/11_budgets_avatars_live.sql run first.";
 
 /**
  * Write a category with its budget. If the budget column doesn't exist yet (17 not run,
@@ -68,7 +68,7 @@ async function writeCategory(
   if (error?.code === "PGRST204") {
     const retry = await run(base);
     if (retry.error) return { error: userMessage(retry.error) };
-    return budget !== null ? { error: NEEDS_SQL_17 } : done();
+    return budget !== null ? { error: NEEDS_SQL_11 } : done();
   }
   return error ? { error: userMessage(error) } : done();
 }

@@ -1,4 +1,4 @@
--- 23: Storage for receipt photos (fixes "Receipt upload failed: Bucket not found"). Safe to re-run.
+-- 17: Storage for receipt photos (fixes "Receipt upload failed: Bucket not found"). Safe to re-run.
 --
 -- Private bucket "receipts". Each photo is saved at {user_id}/{random}.jpg, and people can only
 -- see, add, replace or delete photos in their own folder. The app shows them through signed

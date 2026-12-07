@@ -1,4 +1,4 @@
--- 11: Groups, shared expenses and settling up.
+-- 05: Groups, shared expenses and settling up.
 -- Run once in the Supabase SQL Editor. Safe to re-run.
 
 -- 1) Mark "A paid B back" records, so they don't count as spending

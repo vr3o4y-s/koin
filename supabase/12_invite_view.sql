@@ -1,4 +1,4 @@
--- 18: Invite links open a read-only view of the group (run after 17).
+-- 12: Invite links open a read-only view of the group (run after 11).
 --
 -- Before: opening an invite link without an account made a throwaway guest account.
 -- Now: anyone with a valid link can SEE the group (members, bills, who owes whom) without

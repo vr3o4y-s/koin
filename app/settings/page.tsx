@@ -13,7 +13,7 @@ async function SettingsContent() {
   const userId = await getUserId(supabase);
   const [{ data: auth }, profileRes, categoriesRes] = await Promise.all([
     supabase.auth.getUser(), // email + pending email change for the Account card
-    // avatar_emoji comes from 17_budgets_avatars_live.sql; fall back to the basic columns until it's run
+    // avatar_emoji comes from 11_budgets_avatars_live.sql; fall back to the basic columns until it's run
     supabase
       .from("profiles")
       .select("name, default_currency, khr_per_usd, avatar_emoji")
@@ -24,7 +24,7 @@ async function SettingsContent() {
           ? supabase.from("profiles").select("name, default_currency, khr_per_usd").eq("id", userId ?? "").maybeSingle()
           : res,
       ),
-    // monthly_budget_usd comes from 17_budgets_avatars_live.sql; fall back until it's run
+    // monthly_budget_usd comes from 11_budgets_avatars_live.sql; fall back until it's run
     supabase
       .from("categories")
       .select("id, name, icon, monthly_budget_usd")

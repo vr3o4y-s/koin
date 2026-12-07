@@ -1,4 +1,4 @@
--- 19: The group creator can delete a group (run after 15).
+-- 13: The group creator can delete a group (run after 09).
 --
 -- Deletes everything in it for everyone: members, invite links, shared expenses, payments,
 -- and the personal transactions each member got from their shares (same as deleting each
@@ -15,7 +15,7 @@ begin
     raise exception 'Only the group creator can delete this group' using errcode = '42501';
   end if;
 
-  -- A done group blocks deleting expenses (15); lift that first, all in this one transaction
+  -- A done group blocks deleting expenses (09); lift that first, all in this one transaction
   update public.groups set completed_at = null where id = gid;
 
   delete from public.transactions

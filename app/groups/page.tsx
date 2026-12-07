@@ -13,7 +13,7 @@ import { getUserId } from "@/lib/supabase/user";
 async function GroupsList() {
   const supabase = await createClient();
   const me = (await getUserId(supabase)) ?? "";
-  // completed_at comes from supabase/15_complete_groups.sql; load without it until that's run (42703)
+  // completed_at comes from supabase/09_complete_groups.sql; load without it until that's run (42703)
   const query = (withDone: boolean) =>
     supabase
       .from("groups")

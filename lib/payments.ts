@@ -1,4 +1,4 @@
-// How someone paid a friend back. Keys match the check constraint in supabase/16_payment_proof.sql.
+// How someone paid a friend back. Keys match the check constraint in supabase/10_payment_proof.sql.
 
 export const PAY_METHODS = {
   cash: "Cash",

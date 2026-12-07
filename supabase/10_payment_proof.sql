@@ -1,4 +1,4 @@
--- 16: Better "paid back" flow. Run once in the Supabase SQL Editor, AFTER 15. Safe to re-run.
+-- 10: Better "paid back" flow. Run once in the Supabase SQL Editor, AFTER 09. Safe to re-run.
 --
 --   * Either side can record a payment: the person who paid ("I paid") or the person who got
 --     the money ("Got it"), so it still works if one of them never opens the app.

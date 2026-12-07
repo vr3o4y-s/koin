@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 /**
  * Keeps a group page up to date: when anyone adds a bill, records a payment or joins,
  * the page refreshes by itself. Uses Supabase Realtime, which still applies RLS, so you only
- * hear about groups you're in. Needs supabase/17_budgets_avatars_live.sql; without it the
+ * hear about groups you're in. Needs supabase/11_budgets_avatars_live.sql; without it the
  * page simply works as before (refresh by hand).
  */
 export function GroupLive({ groupId }: { groupId: string }) {

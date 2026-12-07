@@ -1,4 +1,4 @@
--- 12: Group invite links (and guest-friendly groups).
+-- 06: Group invite links (and guest-friendly groups).
 -- Run once in the Supabase SQL Editor. Safe to re-run.
 --
 -- A link is /join/<token>. The token is a 64-character random string (two random UUIDs, ~244 bits),
@@ -15,7 +15,7 @@ create table if not exists public.group_invites (
   revoked boolean not null default false
 );
 
-create index if not exists group_invites_group_id_idx on public.group_invites (group_id);
+create index if not exists group_invites_group_idx on public.group_invites (group_id);
 
 alter table public.group_invites enable row level security;
 revoke all on public.group_invites from anon, authenticated;
@@ -55,6 +55,8 @@ revoke execute on function public.get_group_invite(uuid, boolean) from public, a
 grant execute on function public.get_group_invite(uuid, boolean) to authenticated;
 
 -- 2) What the join page shows. Works logged out: holding the token is what grants a look.
+--    08 later adds a role column, so drop any newer version first (a function's columns can't change in place).
+drop function if exists public.invite_preview(text);
 create or replace function public.invite_preview(tok text)
 returns table (group_name text, inviter_name text, member_count int)
 language sql

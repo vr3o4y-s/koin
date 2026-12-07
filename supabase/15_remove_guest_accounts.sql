@@ -1,4 +1,4 @@
--- 21: OPTIONAL. Delete every guest (anonymous) account made before 20, with all its data.
+-- 15: OPTIONAL. Delete every guest (anonymous) account made before 14, with all its data.
 -- This can't be undone. To see how many there are first, run only this line:
 --   select count(*) from auth.users where is_anonymous;
 --
@@ -34,7 +34,7 @@ begin
   select coalesce(array_agg(id), '{}') into guest_splits from public.splits
     where group_id = any (guest_groups) or paid_by = any (guests);
 
-  -- A "done" group blocks deleting its bills (15); allow it just for this cleanup
+  -- A "done" group blocks deleting its bills (09); allow it just for this cleanup
   alter table public.splits disable trigger splits_block_when_completed;
 
   delete from public.transactions where split_id = any (guest_splits);

@@ -1,5 +1,5 @@
--- 15: Mark a group as done once everyone has settled up. Run once in the Supabase SQL Editor,
--- AFTER 14. Safe to re-run.
+-- 09: Mark a group as done once everyone has settled up. Run once in the Supabase SQL Editor,
+-- AFTER 08. Safe to re-run.
 --
 -- A done group is read-only: no new or deleted expenses, payments or members, until the
 -- creator reopens it. The app checks this too, but the triggers below make it a hard rule
@@ -68,7 +68,7 @@ create trigger group_members_block_when_completed
   before insert on public.group_members
   for each row execute function public.block_if_group_completed();
 
--- 4) Invite links don't work while a group is done (same as 14's version, plus the completed_at check),
+-- 4) Invite links don't work while a group is done (same as 08's version, plus the completed_at check),
 --    so nobody creates a guest account just to be turned away
 create or replace function public.invite_preview(tok text)
 returns table (group_name text, inviter_name text, member_count int, role text)

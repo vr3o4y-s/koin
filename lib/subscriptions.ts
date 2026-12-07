@@ -1,5 +1,5 @@
 // Subscription date + cost logic. Plain TypeScript (no React).
-// advanceBillingDate mirrors public.advance_billing_date in supabase/10_subscription_billing.sql.
+// advanceBillingDate mirrors public.advance_billing_date in supabase/04_subscription_billing.sql.
 
 import { toUsd, type Currency } from "./currency";
 

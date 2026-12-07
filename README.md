@@ -47,7 +47,7 @@ The connection string contains the database password: type it only in your termi
 
 ## Deploy (Vercel)
 
-1. Import the repo in Vercel. Set the same environment variables as in `.env.example`.
+1. Import the repo in Vercel. Set the same environment variables as in `.env.example`. Confirmation emails and invite links use the production domain automatically; if you add a custom domain, set `SITE_URL` to it.
 2. **Region:** under Project → Settings → Functions, set the region to the one closest to your Supabase project's region. Every page talks to the database, so this is the biggest latency win.
 3. In Supabase → Authentication → URL Configuration:
    - **Site URL:** your production URL, e.g. `https://koin.example.com`.

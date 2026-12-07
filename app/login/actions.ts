@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/supabase/user";
 
@@ -18,10 +18,6 @@ function readCredentials(formData: FormData) {
 /** Set by the Turnstile widget when captcha is enabled; Supabase verifies it. */
 function captchaToken(formData: FormData) {
   return String(formData.get("captcha_token") ?? "") || undefined;
-}
-
-async function origin() {
-  return (await headers()).get("origin") ?? "http://localhost:3000";
 }
 
 // Every failure gets a new key, so the form can reset its single-use captcha
@@ -60,7 +56,7 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
     email,
     password,
     options: {
-      emailRedirectTo: `${await origin()}/auth/confirm${next ? `?next=${encodeURIComponent(next)}` : ""}`,
+      emailRedirectTo: `${await siteUrl()}/auth/confirm${next ? `?next=${encodeURIComponent(next)}` : ""}`,
       data: { name },
       captchaToken: captchaToken(formData),
     },

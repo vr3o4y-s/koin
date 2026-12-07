@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ActionButton } from "@/components/action-button";
@@ -16,6 +15,7 @@ import { formatDate, todayISO } from "@/lib/dates";
 import { isPayMethod, PAY_METHODS, PROOF_BUCKET } from "@/lib/payments";
 import { netBalances, settlementPlan } from "@/lib/settle";
 import { loadGroup } from "@/lib/supabase/groups";
+import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { getUserId } from "@/lib/supabase/user";
 import { deleteGroup, deleteSplit, removeMember, setGroupCompleted, setMemberRole } from "../actions";
@@ -67,7 +67,7 @@ async function GroupContent({ params }: { params: Promise<{ id: string }> }) {
       ? Promise.all([
           supabase.rpc("get_group_invite", { gid: group.id, invite_role: "editor" }),
           supabase.rpc("get_group_invite", { gid: group.id, invite_role: "viewer" }),
-          headers(),
+          siteUrl(),
         ])
       : null,
   ]);
@@ -77,14 +77,12 @@ async function GroupContent({ params }: { params: Promise<{ id: string }> }) {
 
   let invites: { editor: { url: string; expires: string }; viewer: { url: string; expires: string } } | null = null;
   if (inviteRes) {
-    const [edit, view, h] = inviteRes;
+    const [edit, view, base] = inviteRes;
     const editRow = (edit.data as InviteRow[] | null)?.[0];
     const viewRow = (view.data as InviteRow[] | null)?.[0];
     if (editRow && viewRow) {
-      const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-      const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
       const link = (r: InviteRow) => ({
-        url: `${proto}://${host}/join/${r.token}`,
+        url: `${base}/join/${r.token}`,
         expires: `on ${formatDate(r.expires_at.slice(0, 10))}`,
       });
       invites = { editor: link(editRow), viewer: link(viewRow) };

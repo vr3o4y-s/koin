@@ -1,0 +1,642 @@
+@import "tailwindcss";
+
+/* ─── Pixel koi-pond theme ──────────────────────────────────────────
+   Everything is made of square pixels: hard outlines with notched corners, bevels (light top
+   left, dark bottom right), hard drop shadows, dithering instead of gradients, and motion that
+   moves in a few whole frames instead of gliding. Pond blue + lily-pad green, koi orange for
+   actions and highlights, lotus-white panels over pixel water. Dark mode = the pond at night. */
+
+:root {
+  --background: #d4e4f0; /* shallow pond */
+  --water-tile: url("/pixel-water.svg");
+  --glints: 0.9; /* sparkles drifting over the water */
+  --pads: 0.6; /* faint enough that titles drifting over them stay easy to read */
+  --koi-life: 0.9; /* koi swimming in the page background */
+  --foreground: #10283d;
+  --ink: #1d4868; /* pixel outlines: deep pond */
+  --edge: rgba(29, 72, 104, 0.35); /* softer outlines on chips and notices */
+  --drop: rgba(29, 72, 104, 0.28); /* hard drop shadow */
+  --bevel-light: rgba(255, 255, 255, 0.9);
+  --bevel-dark: rgba(29, 72, 104, 0.12);
+  --dither: rgba(29, 72, 104, 0.07);
+  --card: #f7fafd; /* lotus petal */
+  --card-2: #e5eef6;
+  --field: #ffffff;
+  --focus: #e8661c; /* koi */
+  --koi: #c24e0c; /* primary buttons (white text 4.8:1) */
+  --nav: #2f6489; /* pond */
+  --nav-text: #eef5fa;
+  --px: 3px; /* one art pixel of outline */
+
+  /* Dialog boxes over the pond */
+  --dialog: rgba(14, 48, 78, 0.94);
+  --dialog-text: #f3f7fb;
+  --dialog-muted: #c3dcee;
+  --dialog-accent: #ffa45c;
+
+  /* Chart tokens (koi orange, validated with the dataviz checker against --card) */
+  --series-1: #e8661c;
+  --chart-text-2: #51667b;
+  --chart-grid: #e0e9f2;
+  --chart-axis: #a6bbcf;
+  --chart-hover: rgba(29, 72, 104, 0.06);
+  --chart-track: #e2ebf4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #13293f; /* night pond */
+    --water-tile: url("/pixel-water-night.svg");
+    --glints: 0.3;
+    --pads: 0.4; /* pads in the dark */
+    --koi-life: 0.5;
+    --foreground: #eef5fa;
+    --ink: #050d18;
+    --edge: rgba(160, 205, 240, 0.22);
+    --drop: rgba(0, 0, 0, 0.4);
+    --bevel-light: rgba(255, 255, 255, 0.09);
+    --bevel-dark: rgba(0, 0, 0, 0.22);
+    --dither: rgba(255, 255, 255, 0.05);
+    --card: #1c3b5a;
+    --card-2: #24496d;
+    --field: #15304b;
+    --focus: #ffa45c;
+    --koi: #c24e0c;
+    --nav: #1b3b5c;
+    --nav-text: #eef5fa;
+
+    --series-1: #e8661c;
+    --chart-text-2: #a9c1d6;
+    --chart-grid: #2a4b6c;
+    --chart-axis: #41658a;
+    --chart-hover: rgba(255, 255, 255, 0.05);
+    --chart-track: #24435f;
+
+    /* Muted text that reads on the dark pond */
+    --color-zinc-400: #8ba6bf;
+    --color-zinc-500: #a9c1d6;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--card);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-display: var(--font-title), var(--font-body), sans-serif;
+}
+
+@theme {
+  /* Square everything: pixels have no curves */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+
+  /* Every transition in the app moves in a few whole frames, like a sprite, instead of gliding */
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: steps(3, end);
+  --animate-pulse: pixel-blink 1.1s steps(1, end) infinite;
+  --animate-spin: spin 0.8s steps(8, end) infinite;
+
+  @keyframes pixel-blink {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  /* Neutral = misty grey-blue (the paper around the pond) */
+  --color-zinc-50: #f7fafd;
+  --color-zinc-100: #e9f0f6;
+  --color-zinc-200: #d4e0eb;
+  --color-zinc-300: #b7c8d7;
+  --color-zinc-400: #8398ad;
+  --color-zinc-500: #51667b;
+  --color-zinc-600: #42546a;
+  --color-zinc-700: #334357;
+  --color-zinc-800: #222f40;
+  --color-zinc-900: #151f2b;
+  --color-zinc-950: #0b121a;
+
+  /* Brand = pond blue */
+  --color-emerald-50: #e6f1f9;
+  --color-emerald-100: #c8e0f1;
+  --color-emerald-200: #9bc5e3;
+  --color-emerald-300: #6fb0d8;
+  --color-emerald-400: #66acd6;
+  --color-emerald-500: #2f80b3;
+  --color-emerald-600: #216b9b;
+  --color-emerald-700: #1a5b85;
+  --color-emerald-800: #164b6e;
+  --color-emerald-900: #133c58;
+  --color-emerald-950: #0a2437;
+
+  /* Lily pads */
+  --color-teal-300: #8be06d;
+  --color-teal-500: #3fb34a;
+  --color-teal-700: #2a8a35;
+  --color-teal-900: #1c5e26;
+
+  /* Koi orange (accents) */
+  --color-amber-50: #fff1e6;
+  --color-amber-100: #ffe2cc;
+  --color-amber-200: #ffc79e;
+  --color-amber-300: #ffa45c;
+  --color-amber-400: #f58a3a;
+  --color-amber-500: #e8661c;
+  --color-amber-600: #c24e0c;
+  --color-amber-700: #a3400c;
+  --color-amber-800: #7f320b;
+  --color-amber-900: #5e240a;
+
+  /* Danger = crimson, kept apart from the orange */
+  --color-rose-50: #fde8ea;
+  --color-rose-200: #f5b5bb;
+  --color-rose-300: #f29aa2;
+  --color-rose-400: #ea6b77;
+  --color-rose-500: #d93b4a;
+  --color-rose-600: #b8283a;
+  --color-rose-700: #96202f;
+  --color-rose-900: #55121b;
+  --color-rose-950: #360b11;
+}
+
+html {
+  font-size: 16px;
+  background: var(--background) var(--water-tile) 0 0 / 480px 320px fixed;
+  /* Pixel mouse pointers */
+  cursor:
+    url("/pixel-cursor.svg") 1 1,
+    auto;
+}
+:where(a[href], button:not(:disabled), [role="button"], [role="radio"], [role="tab"], summary, label[for], select, .live-pond) {
+  cursor:
+    url("/pixel-hand.svg") 9 1,
+    pointer;
+}
+:where(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable]) {
+  cursor: text;
+}
+
+body {
+  color: var(--foreground);
+  accent-color: var(--color-emerald-600); /* checkboxes and radios in the theme blue */
+}
+
+::selection {
+  background: var(--focus);
+  color: #fff;
+}
+
+@layer base {
+  /* Titles: the arcade pixel font, kept crisp */
+  .font-display {
+    font-weight: 400;
+    -webkit-font-smoothing: none;
+  }
+  input,
+  textarea {
+    caret-color: var(--focus);
+  }
+}
+
+/* ─── The pond behind everything ─────────────────────────────────────
+   html: dithered pixel water (public/pixel-water*.svg from scripts/pixel-art.mjs, 4 screen
+   pixels per art pixel). body::before: sparkles drifting over it; .pond-pads: lily pads drifting
+   slower still. Both move in whole art pixels (4px steps), exactly one tile per loop, so they
+   never blur and never jump. Only transform animates (cheap for the GPU). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 -640px 0 0;
+  z-index: -2;
+  pointer-events: none;
+  background: url("/pixel-glints.svg") 0 0 / 640px 400px;
+  opacity: var(--glints);
+  will-change: transform;
+  animation: glints-drift 80s steps(160, end) infinite;
+}
+@keyframes glints-drift {
+  to {
+    transform: translateX(-640px);
+  }
+}
+.pond-pads {
+  position: fixed;
+  inset: 0 0 0 -1280px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("/pixel-pads.svg");
+  background-size: 1280px 960px;
+  opacity: var(--pads);
+  will-change: transform;
+  animation: pads-drift 320s steps(320, end) infinite;
+}
+@keyframes pads-drift {
+  to {
+    transform: translateX(1280px);
+  }
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+/* Theme pieces live in the components layer, so Tailwind utilities on an element (bg-*, [--px:…])
+   still win over them. */
+@layer components {
+  /* ─── Pixel primitives ───────────────────────────────────────────────
+     Outlines are four box-shadows, one per side, with no spread: where they meet, the corner
+     pixel is left out, which gives every box the notched corners of pixel art. */
+
+  /* Panel: lotus-white, outlined, bevelled, with a hard drop shadow */
+  .pixel-box {
+    position: relative;
+    background-color: var(--card);
+    box-shadow:
+      0 calc(-1 * var(--px)) 0 0 var(--ink),
+      0 var(--px) 0 0 var(--ink),
+      calc(-1 * var(--px)) 0 0 0 var(--ink),
+      var(--px) 0 0 0 var(--ink),
+      inset var(--px) var(--px) 0 0 var(--bevel-light),
+      inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 var(--bevel-dark),
+      calc(2 * var(--px)) calc(2 * var(--px)) 0 0 var(--drop);
+  }
+  .pixel-sm {
+    --px: 2px;
+  }
+
+  /* Game button: outline, light top bevel, dark bottom bevel, hard shadow. Hover: it hops up a
+     pixel and a two-bar shine runs across it in frames. Press: it sinks into its shadow and
+     the bevel flips. (components/pixel-burst.tsx adds the pixel pop.) */
+  .pixel-btn {
+    --px: 2px;
+    --btn: var(--koi);
+    --btn-text: #fff;
+    position: relative;
+    overflow: hidden; /* keeps the shine inside; the outline is a shadow, so it isn't clipped */
+    background-color: var(--btn);
+    color: var(--btn-text);
+    box-shadow:
+      0 calc(-1 * var(--px)) 0 0 var(--ink),
+      0 var(--px) 0 0 var(--ink),
+      calc(-1 * var(--px)) 0 0 0 var(--ink),
+      var(--px) 0 0 0 var(--ink),
+      inset 0 var(--px) 0 0 rgba(255, 255, 255, 0.3),
+      inset 0 calc(-1.5 * var(--px)) 0 0 rgba(0, 0, 0, 0.25),
+      calc(1.5 * var(--px)) calc(1.5 * var(--px)) 0 0 var(--drop);
+    transition:
+      transform 80ms steps(2, end),
+      box-shadow 80ms steps(2, end),
+      filter 80ms steps(1, end);
+  }
+  .pixel-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -16px;
+    width: 14px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.4) 0 6px,
+      transparent 6px 9px,
+      rgba(255, 255, 255, 0.4) 9px 12px,
+      transparent 12px
+    );
+  }
+  /* Hover presses the button in: it sinks onto its shadow and the bevel flips (dark on top) */
+  .pixel-btn:hover {
+    transform: translate(calc(1.5 * var(--px)), calc(1.5 * var(--px)));
+    box-shadow:
+      0 calc(-1 * var(--px)) 0 0 var(--ink),
+      0 var(--px) 0 0 var(--ink),
+      calc(-1 * var(--px)) 0 0 0 var(--ink),
+      var(--px) 0 0 0 var(--ink),
+      inset 0 calc(1.5 * var(--px)) 0 0 rgba(0, 0, 0, 0.22);
+  }
+  .pixel-btn:hover::after {
+    animation: pixel-shine 420ms steps(7, end) 1;
+  }
+  /* Clicking pushes it the rest of the way */
+  .pixel-btn:active {
+    transform: translate(calc(1.5 * var(--px)), calc(1.5 * var(--px) + 1px));
+    box-shadow:
+      0 calc(-1 * var(--px)) 0 0 var(--ink),
+      0 var(--px) 0 0 var(--ink),
+      calc(-1 * var(--px)) 0 0 0 var(--ink),
+      var(--px) 0 0 0 var(--ink),
+      inset 0 calc(2.5 * var(--px)) 0 0 rgba(0, 0, 0, 0.28);
+    filter: brightness(0.92);
+  }
+  .pixel-btn:focus-visible,
+  .pixel-focus:focus-visible {
+    outline: 2px dashed var(--focus);
+    outline-offset: 5px;
+  }
+  .pixel-btn-soft {
+    --btn: var(--card-2);
+    --btn-text: var(--foreground);
+  }
+  .pixel-btn-soft::after {
+    background: linear-gradient(
+      90deg,
+      var(--bevel-light) 0 6px,
+      transparent 6px 9px,
+      var(--bevel-light) 9px 12px,
+      transparent 12px
+    );
+  }
+  .pixel-btn-light {
+    --btn: #f3f7fb;
+    --btn-text: #10283d;
+  }
+
+  /* Text field: outline, sunken bevel; the outline turns koi orange on focus */
+  .pixel-input {
+    --px: 2px;
+    --line: var(--edge);
+    background-color: var(--field);
+    box-shadow:
+      0 calc(-1 * var(--px)) 0 0 var(--line),
+      0 var(--px) 0 0 var(--line),
+      calc(-1 * var(--px)) 0 0 0 var(--line),
+      var(--px) 0 0 0 var(--line),
+      inset var(--px) var(--px) 0 0 var(--bevel-dark);
+    transition: box-shadow 80ms steps(1, end);
+  }
+  .pixel-input:hover {
+    --line: color-mix(in srgb, var(--focus) 50%, var(--edge));
+  }
+  .pixel-input:focus,
+  .pixel-input:focus-within {
+    --line: var(--focus);
+    outline: none;
+    box-shadow:
+      0 calc(-1 * var(--px)) 0 0 var(--line),
+      0 var(--px) 0 0 var(--line),
+      calc(-1 * var(--px)) 0 0 0 var(--line),
+      var(--px) 0 0 0 var(--line),
+      inset var(--px) var(--px) 0 0 var(--bevel-dark),
+      calc(2 * var(--px)) calc(2 * var(--px)) 0 0 color-mix(in srgb, var(--focus) 35%, transparent);
+  }
+
+  /* Small chips, tiles and notices: a thin notched outline, no shadow */
+  .pixel-tile {
+    box-shadow:
+      0 -2px 0 0 var(--edge),
+      0 2px 0 0 var(--edge),
+      -2px 0 0 0 var(--edge),
+      2px 0 0 0 var(--edge);
+  }
+
+  /* A circle drawn in pixels (stair-stepped edge): avatars and icon badges */
+  .pixel-round {
+    clip-path: polygon(
+      30% 0, 70% 0, 70% 8%, 84% 8%, 84% 16%, 92% 16%, 92% 30%, 100% 30%,
+      100% 70%, 92% 70%, 92% 84%, 84% 84%, 84% 92%, 70% 92%, 70% 100%, 30% 100%,
+      30% 92%, 16% 92%, 16% 84%, 8% 84%, 8% 70%, 0 70%, 0 30%, 8% 30%,
+      8% 16%, 16% 16%, 16% 8%, 30% 8%
+    );
+    box-shadow:
+      inset 0 3px 0 0 rgba(255, 255, 255, 0.28),
+      inset 0 -3px 0 0 rgba(0, 0, 0, 0.14);
+  }
+
+  /* RPG dialog box: dark glass, a light inner border and a dark outer one */
+  .pixel-dialog {
+    background-color: var(--dialog);
+    color: var(--dialog-text);
+    box-shadow:
+      0 -3px 0 0 #f3f7fb,
+      0 3px 0 0 #f3f7fb,
+      -3px 0 0 0 #f3f7fb,
+      3px 0 0 0 #f3f7fb,
+      0 -6px 0 0 #050d18,
+      0 6px 0 0 #050d18,
+      -6px 0 0 0 #050d18,
+      6px 0 0 0 #050d18,
+      -3px -3px 0 0 #050d18,
+      3px -3px 0 0 #050d18,
+      -3px 3px 0 0 #050d18,
+      3px 3px 0 0 #050d18;
+  }
+
+  /* The pond pictures: a still pixel pond until the live one starts on top */
+  .pixel-scene {
+    position: relative;
+    isolation: isolate;
+    background-image: url("/pixel-pond.svg");
+    background-size: cover;
+    background-position: center;
+  }
+  .pixel-scene-tall {
+    background-image: url("/pixel-pond.svg");
+  }
+  @media (prefers-color-scheme: dark) {
+    .pixel-scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none; /* taps go through to the live pond */
+      background: rgba(6, 16, 40, 0.42); /* night */
+    }
+  }
+
+  /* Sidebar and tab bar: deep water with a faint dither */
+  .pond-nav {
+    background-color: var(--nav);
+    background-image: url("/pixel-nav.svg");
+    background-size: 240px 240px;
+  }
+
+  /* Loading placeholders: a checkerboard dither that marches along in frames */
+  .pixel-loading {
+    background-image: repeating-conic-gradient(var(--dither) 0 25%, transparent 0 50%);
+    background-size: 8px 8px;
+    animation: dither-march 0.8s steps(2, end) infinite;
+  }
+  @keyframes dither-march {
+    to {
+      background-position: 8px 0;
+    }
+  }
+}
+
+/* ─── Living pond (components/live-pond.tsx, pond-life.tsx) ──────── */
+
+/* The animated pond inside a .pixel-scene, under its content and the night tint */
+.live-pond {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+.live-pond canvas {
+  image-rendering: pixelated;
+}
+/* Koi in the page background: above the water, below the lily pads and everything else */
+.pond-life {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  pointer-events: none;
+  image-rendering: pixelated;
+  opacity: var(--koi-life);
+}
+
+/* ─── Motion: everything moves in whole frames, like sprites ──────── */
+
+/* Panels pop in when a page opens, in three frames, a beat apart */
+main .pixel-box {
+  animation: pixel-pop 240ms steps(3, end) backwards; /* backwards, not both: a held transform would trap fixed-position dialogs */
+}
+main * > .pixel-box:nth-child(2) {
+  animation-delay: 70ms;
+}
+main * > .pixel-box:nth-child(3) {
+  animation-delay: 140ms;
+}
+main * > .pixel-box:nth-child(n + 4) {
+  animation-delay: 210ms;
+}
+@keyframes pixel-pop {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+
+/* Panels that are links press in on hover (halfway onto their shadow); a click pushes them all the way */
+a.pixel-box {
+  transition:
+    transform 80ms steps(2, end),
+    box-shadow 80ms steps(2, end);
+}
+a.pixel-box:hover {
+  transform: translate(var(--px), var(--px));
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--ink),
+    0 var(--px) 0 0 var(--ink),
+    calc(-1 * var(--px)) 0 0 0 var(--ink),
+    var(--px) 0 0 0 var(--ink),
+    inset var(--px) var(--px) 0 0 var(--bevel-dark),
+    var(--px) var(--px) 0 0 var(--drop);
+}
+a.pixel-box:active {
+  transform: translate(calc(2 * var(--px)), calc(2 * var(--px)));
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--ink),
+    0 var(--px) 0 0 var(--ink),
+    calc(-1 * var(--px)) 0 0 0 var(--ink),
+    var(--px) 0 0 0 var(--ink),
+    inset var(--px) var(--px) 0 0 var(--bevel-dark);
+}
+
+aside .nav-link {
+  position: relative;
+}
+/* Hovering a menu item turns it into the selected item's panel, pressed in: sunk onto its
+   shadow with the bevel flipped. Clicking pushes it a pixel further. */
+aside .nav-idle {
+  --px: 2px;
+  transition:
+    transform 80ms steps(2, end),
+    box-shadow 80ms steps(2, end);
+}
+aside .nav-idle:hover,
+aside .nav-idle:focus-visible {
+  background-color: var(--card);
+  color: var(--foreground);
+  transform: translateY(var(--px)); /* straight down, so icons and labels stay in line */
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--ink),
+    0 var(--px) 0 0 var(--ink),
+    calc(-1 * var(--px)) 0 0 0 var(--ink),
+    var(--px) 0 0 0 var(--ink),
+    inset var(--px) var(--px) 0 0 var(--bevel-dark);
+}
+aside .nav-idle:active {
+  transform: translateY(calc(2 * var(--px)));
+  filter: brightness(0.95);
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--ink),
+    0 var(--px) 0 0 var(--ink),
+    calc(-1 * var(--px)) 0 0 0 var(--ink),
+    var(--px) 0 0 0 var(--ink),
+    inset var(--px) var(--px) 0 0 var(--bevel-dark);
+}
+/* The logo koi flicks its tail, frame by frame */
+.koi-logo:hover .koi-mark {
+  animation: koi-wiggle 480ms steps(1, end) 2;
+}
+@keyframes koi-wiggle {
+  25% {
+    transform: translateX(2px);
+  }
+  50% {
+    transform: translate(2px, -2px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+/* The button shine: two bars that run across in frames */
+@keyframes pixel-shine {
+  to {
+    left: calc(100% + 2px);
+  }
+}
+
+/* The pixel pop when a button is pressed (components/pixel-burst.tsx) */
+.pixel-spark {
+  position: fixed;
+  z-index: 100;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  pointer-events: none;
+  background: var(--spark, var(--focus));
+  box-shadow: 0 0 0 1px var(--ink);
+  animation: spark-fly 360ms steps(4, end) forwards;
+}
+@keyframes spark-fly {
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .pond-pads,
+  main .pixel-box,
+  .koi-logo:hover .koi-mark,
+  .pixel-loading,
+  .pixel-btn:hover::after {
+    animation: none;
+  }
+  .pixel-btn,
+  .pixel-btn:hover,
+  .pixel-btn:active,
+  a.pixel-box,
+  a.pixel-box:hover,
+  aside .nav-idle,
+  aside .nav-idle:hover,
+  aside .nav-idle:active {
+    transition: none;
+    transform: none;
+  }
+}
